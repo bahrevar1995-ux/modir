@@ -2,7 +2,7 @@
 /**
  * Plugin Name: مدیر
  * Description: افزونه حسابداری کامل ووکامرس با صفحه اختصاصی سفارشات، تحلیل RFM مشتریان، قیف فروش، پرفروش‌های همراه، نقشه حرارتی فروش، گزارش جغرافیایی، سودآوری دسته‌بندی‌ها، ماشین‌حساب قیمت، سود و زیان، گزارش درگاه‌ها با دوره تسویه، انبار، هزینه کرد، آلارم فروش، تقویم شمسی کلیکی، نوار نوتیف، پاپ‌آپ محصول، دستیار گفتگوی هوش مصنوعی، مدیریت مرجوعی، ابزارک‌های پیشخوان، مدیریت منو، افزودن محصول خودکار از لینک، حمل‌ونقل پیشرفته، سفارش‌های حرفه‌ای، ویرایش دسته‌جمعی، وضعیت‌های سفارش سفارشی، لیبل آدرس، پیگیری سفارش، تشخیص VPN، و قفل فعال‌سازی با رمز
- * Version: 5.7.2
+ * Version: 5.7.0
  * Author: محمد بهره‌ور
  * Author URI: tel:09190960958
  * Text Domain: modir
@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
     exit; // جلوگیری از دسترسی مستقیم
 }
 
-define('MODIR_VERSION', '5.7.2');
+define('MODIR_VERSION', '5.7.0');
 define('MODIR_PATH', plugin_dir_path(__FILE__));
 define('MODIR_URL', plugin_dir_url(__FILE__));
 
@@ -58,6 +58,7 @@ add_action('plugins_loaded', function () {
     require_once MODIR_PATH . 'includes/wholesale.php';
     require_once MODIR_PATH . 'includes/extra-fees.php';
     require_once MODIR_PATH . 'includes/ai-content.php';
+    require_once MODIR_PATH . 'includes/dastyar-link.php'; // v5.6.6 — پیوند با پشتیبانی آنلاین/تلفنی دستیار شاپ
 
     // فایل‌های سنگین «فقط ادمین»: هیچ هوک فرانتی ندارند (گزارش‌ها، تحلیل‌ها،
     // ابزارهای دسته‌جمعی و...)، پس فقط وقتی واقعاً در پیشخوان/AJAX ادمین
@@ -139,6 +140,7 @@ add_action('plugins_loaded', function () {
         if (!modir_diag_module_disabled('ai_content')) {
             modir_ai_content_init();
         }
+        modir_dl_init();
 
         // این‌ها فقط برای فایل‌های «فقط ادمین» هستند که بالاتر فقط در
         // is_admin() بارگذاری شدند؛ صدازدنشان در فرانت باعث خطای «تابع
@@ -235,6 +237,7 @@ function modir_register_admin_menu() {
         'modir-orders'         => 'modir_render_orders_list_page',
         'modir-dashboard'      => 'modir_render_dashboard_page',
         'modir-marketing'      => 'modir_render_marketing_page',
+        'modir-dastyar'        => array('Modir_DL_Admin', 'render_page'),
     );
     foreach ($hidden_pages as $slug => $callback) {
         add_submenu_page(null, $slug, $slug, 'manage_woocommerce', $slug, modir_license_gate($callback));
